@@ -1,0 +1,5 @@
+# Cloudflare Pages 部署設定
+# 本專案為純靜態輸出（next.config.ts -> output: "export"），直接部署 out/ 目錄。
+name = "linear-regression"
+pages_build_output_dir = "out"
+compatibility_date = "2026-12-21"

@@ -1,0 +1,4 @@
+# Cloudflare Pages 靜態標頭規則
+/api/health
+  Content-Type: application/json
+  X-Content-Type-Options: nosniff

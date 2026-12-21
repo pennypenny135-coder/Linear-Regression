@@ -1,13 +1,11 @@
-import { db } from "@/db";
-import { sql } from "drizzle-orm";
+/**
+ * 健康檢查端點。
+ *
+ * 此專案為純前端計算機，不需要資料庫；回傳靜態 JSON 即可。
+ * 同時相容 Vercel 與 Cloudflare Pages 的靜態輸出。
+ */
+export const dynamic = "force-static";
 
-export const dynamic = "force-dynamic";
-
-export async function GET() {
-  try {
-    await db.execute(sql`select 1`);
-    return Response.json({ ok: true });
-  } catch {
-    return Response.json({ ok: false }, { status: 500 });
-  }
+export function GET() {
+  return Response.json({ ok: true, service: "linear-regression-calculator" });
 }
