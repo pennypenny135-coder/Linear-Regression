@@ -2,6 +2,7 @@
 
 import { useId, useMemo, useState } from "react";
 import { formatNumber, type RegressionModel } from "@/lib/regression";
+import { useLanguage } from "./LanguageProvider";
 
 interface Props {
   points: { x: number; y: number }[];
@@ -46,6 +47,7 @@ function tickLabel(v: number): string {
 }
 
 export default function ScatterChart({ points, model, predict }: Props) {
+  const { t } = useLanguage();
   const clipId = useId();
   const [hover, setHover] = useState<number | null>(null);
 
@@ -66,9 +68,9 @@ export default function ScatterChart({ points, model, predict }: Props) {
   if (!scale) {
     return (
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="text-base font-semibold text-slate-900">散點圖與最佳擬合線</h2>
+        <h2 className="text-base font-semibold text-slate-900">{t.chartTitle}</h2>
         <div className="mt-3 flex h-64 items-center justify-center rounded-lg bg-slate-50 text-sm text-slate-400">
-          輸入數據後會喺呢度顯示圖表
+          {t.chartEmpty}
         </div>
       </section>
     );
@@ -97,17 +99,17 @@ export default function ScatterChart({ points, model, predict }: Props) {
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-semibold text-slate-900">散點圖與最佳擬合線</h2>
+        <h2 className="text-base font-semibold text-slate-900">{t.chartTitle}</h2>
         <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
           <span className="inline-flex items-center gap-1">
-            <span className="inline-block h-2.5 w-2.5 rounded-full bg-blue-600" /> 數據點
+            <span className="inline-block h-2.5 w-2.5 rounded-full bg-blue-600" /> {t.legendPoints}
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="inline-block h-0.5 w-4 bg-red-500" /> 回歸線
+            <span className="inline-block h-0.5 w-4 bg-red-500" /> {t.legendLine}
           </span>
           {predict && (
             <span className="inline-flex items-center gap-1">
-              <span className="inline-block h-2.5 w-2.5 rotate-45 bg-emerald-500" /> 預測點
+              <span className="inline-block h-2.5 w-2.5 rotate-45 bg-emerald-500" /> {t.legendPredict}
             </span>
           )}
         </div>
@@ -117,7 +119,7 @@ export default function ScatterChart({ points, model, predict }: Props) {
         viewBox={`0 0 ${W} ${H}`}
         className="mt-3 h-auto w-full"
         role="img"
-        aria-label="散點圖與線性回歸最佳擬合線"
+        aria-label={t.chartAria}
       >
         <defs>
           <clipPath id={clipId}>
@@ -207,7 +209,7 @@ export default function ScatterChart({ points, model, predict }: Props) {
               strokeWidth="2"
               transform={`rotate(45 ${sx(predict.x)} ${sy(predict.y)})`}
             >
-              <title>{`預測點 (${tickLabel(predict.x)}, ${formatNumber(predict.y, 4)})`}</title>
+              <title>{t.predictPointTitle(tickLabel(predict.x), formatNumber(predict.y, 4))}</title>
             </rect>
           </g>
         )}

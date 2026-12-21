@@ -2,6 +2,8 @@
  * 線性回歸運算引擎（純 TypeScript，普通最小平方法 OLS）
  */
 
+import { messages, type Lang } from "./i18n";
+
 export interface Point {
   x: number;
   y: number;
@@ -66,7 +68,7 @@ export type RegressionOutcome = RegressionModel | RegressionError;
 const SEPARATOR = /[\s,;，；、]+/;
 
 /** 解析使用者輸入嘅 X, Y 數據（支援逗號、空格、分號、Tab） */
-export function parseData(text: string): ParseResult {
+export function parseData(text: string, lang: Lang = "zh"): ParseResult {
   const points: Point[] = [];
   const issues: ParseIssue[] = [];
   const lines = text.split(/\r\n|\r|\n/);
@@ -81,7 +83,7 @@ export function parseData(text: string): ParseResult {
       issues.push({
         line: lineNo,
         content,
-        message: `需要剛好兩個數值（X 與 Y），但找到 ${tokens.length} 個`,
+        message: messages[lang].parseIssueCount(tokens.length),
       });
       return;
     }
@@ -92,7 +94,7 @@ export function parseData(text: string): ParseResult {
       issues.push({
         line: lineNo,
         content,
-        message: "包含無法辨識嘅數字",
+        message: messages[lang].parseIssueNumber,
       });
       return;
     }
@@ -116,34 +118,35 @@ export function parsePredictX(text: string): number | null {
 }
 
 /** 根據 |r| 分類相關性強度 */
-export function classifyCorrelation(r: number): CorrelationStrength {
+export function classifyCorrelation(r: number, lang: Lang = "zh"): CorrelationStrength {
+  const m = messages[lang];
   const abs = Math.abs(r);
   let label: string;
-  if (abs >= 0.9) label = "極強";
-  else if (abs >= 0.7) label = "強";
-  else if (abs >= 0.4) label = "中等";
-  else if (abs >= 0.2) label = "弱";
-  else label = "極弱／無相關";
+  if (abs >= 0.9) label = m.corrVeryStrong;
+  else if (abs >= 0.7) label = m.corrStrong;
+  else if (abs >= 0.4) label = m.corrModerate;
+  else if (abs >= 0.2) label = m.corrWeak;
+  else label = m.corrNone;
 
   if (abs < 0.2) {
-    return { label, direction: "none", description: "極弱／無相關" };
+    return { label, direction: "none", description: m.corrNone };
   }
   const direction: CorrelationDirection = r > 0 ? "positive" : "negative";
   return {
     label,
     direction,
-    description: `${label}${direction === "positive" ? "正相關" : "負相關"}`,
+    description: m.corrDescription(label, direction),
   };
 }
 
 /** 以 OLS 計算線性回歸 */
-export function linearRegression(points: Point[]): RegressionOutcome {
+export function linearRegression(points: Point[], lang: Lang = "zh"): RegressionOutcome {
   const n = points.length;
   if (n < 2) {
     return {
       ok: false,
       code: "TOO_FEW_POINTS",
-      message: "至少需要 2 組有效數據先可以計算回歸。",
+      message: messages[lang].errTooFew,
     };
   }
 
@@ -152,7 +155,7 @@ export function linearRegression(points: Point[]): RegressionOutcome {
     return {
       ok: false,
       code: "IDENTICAL_X",
-      message: "所有 X 值完全相同（分母為 0），無法計算斜率。請輸入至少兩個不同嘅 X 值。",
+      message: messages[lang].errIdenticalX,
     };
   }
 
@@ -202,7 +205,7 @@ export function linearRegression(points: Point[]): RegressionOutcome {
     r,
     r2,
     constantY: allSameY,
-    strength: classifyCorrelation(r),
+    strength: classifyCorrelation(r, lang),
     rows,
   };
 }

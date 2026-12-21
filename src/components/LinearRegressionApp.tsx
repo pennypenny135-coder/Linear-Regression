@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import DataInput, { PRESETS, type Preset } from "./DataInput";
 import RegressionResults from "./RegressionResults";
 import ScatterChart from "./ScatterChart";
+import { useLanguage } from "./LanguageProvider";
 import {
   formatNumber,
   linearRegression,
@@ -13,12 +14,13 @@ import {
 } from "@/lib/regression";
 
 export default function LinearRegressionApp() {
+  const { lang, t } = useLanguage();
   const [text, setText] = useState(PRESETS[0].data);
   const [predictXText, setPredictXText] = useState("10");
   const [decimals, setDecimals] = useState(4);
 
-  const parsed = useMemo(() => parseData(text), [text]);
-  const outcome = useMemo(() => linearRegression(parsed.points), [parsed.points]);
+  const parsed = useMemo(() => parseData(text, lang), [text, lang]);
+  const outcome = useMemo(() => linearRegression(parsed.points, lang), [parsed.points, lang]);
   const model = outcome.ok ? outcome : null;
 
   const predictX = parsePredictX(predictXText);
@@ -73,8 +75,8 @@ export default function LinearRegressionApp() {
         {model && (
           <details className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <summary className="cursor-pointer select-none text-base font-semibold text-slate-900">
-              計算明細表
-              <span className="ml-2 text-sm font-normal text-slate-500">（點擊展開／收合）</span>
+              {t.detailsTitle}
+              <span className="ml-2 text-sm font-normal text-slate-500">{t.detailsHint}</span>
             </summary>
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[420px] text-right text-sm">
@@ -83,8 +85,8 @@ export default function LinearRegressionApp() {
                     <th className="px-2 py-2 text-left font-medium">#</th>
                     <th className="px-2 py-2 font-medium">X</th>
                     <th className="px-2 py-2 font-medium">Y</th>
-                    <th className="px-2 py-2 font-medium">預測 ŷ</th>
-                    <th className="px-2 py-2 font-medium">殘差 (y − ŷ)</th>
+                    <th className="px-2 py-2 font-medium">{t.thPredicted}</th>
+                    <th className="px-2 py-2 font-medium">{t.thResidual}</th>
                   </tr>
                 </thead>
                 <tbody className="font-mono">
@@ -106,9 +108,7 @@ export default function LinearRegressionApp() {
                 </tbody>
               </table>
             </div>
-            <p className="mt-3 text-xs text-slate-500">
-              表內「#」為原始輸入行號。殘差總和理論上為 0（會有極細浮點誤差）。
-            </p>
+            <p className="mt-3 text-xs text-slate-500">{t.tableNote}</p>
           </details>
         )}
       </div>

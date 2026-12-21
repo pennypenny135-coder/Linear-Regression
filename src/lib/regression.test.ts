@@ -87,11 +87,48 @@ describe("format / classify", () => {
     expect(formatEquation(2, -3, 2)).toBe("y = 2.00x - 3.00");
   });
 
-  it("相關性強度分類", () => {
+  it("相關性強度分類（繁體，預設）", () => {
     expect(classifyCorrelation(0.95).label).toBe("極強");
     expect(classifyCorrelation(-0.75).description).toBe("強負相關");
     expect(classifyCorrelation(0.5).label).toBe("中等");
     expect(classifyCorrelation(0.25).label).toBe("弱");
     expect(classifyCorrelation(0.05).direction).toBe("none");
+  });
+
+  it("相關性強度分類（英文）", () => {
+    expect(classifyCorrelation(0.95, "en").label).toBe("Very strong");
+    expect(classifyCorrelation(-0.75, "en").description).toBe("Strong negative correlation");
+    expect(classifyCorrelation(0.05, "en").label).toBe("Very weak / none");
+  });
+});
+
+describe("bilingual engine messages", () => {
+  it("英文錯誤訊息", () => {
+    const none = linearRegression(parseData("", "en").points, "en");
+    expect(none.ok).toBe(false);
+    if (!none.ok) expect(none.message).toMatch(/At least 2 valid data points/);
+
+    const sameX = linearRegression(parseData("2,1\n2,5\n2,9", "en").points, "en");
+    expect(sameX.ok).toBe(false);
+    if (!sameX.ok) expect(sameX.message).toMatch(/All X values are identical/);
+  });
+
+  it("英文解析錯誤", () => {
+    const { issues } = parseData("1,2\nabc,3\n4", "en");
+    expect(issues.map((i) => i.message)).toEqual([
+      "Contains an unrecognized number",
+      "Expected exactly two values (X and Y), but found 1",
+    ]);
+  });
+
+  it("英文模式的數值結果與中文一致", () => {
+    const zhModel = linearRegression(parseData("1,3\n2,5\n3,7").points);
+    const enModel = linearRegression(parseData("1,3\n2,5\n3,7", "en").points, "en");
+    expect(zhModel.ok && enModel.ok).toBe(true);
+    if (zhModel.ok && enModel.ok) {
+      expect(enModel.slope).toBeCloseTo(zhModel.slope, 12);
+      expect(enModel.intercept).toBeCloseTo(zhModel.intercept, 12);
+      expect(enModel.r2).toBeCloseTo(zhModel.r2, 12);
+    }
   });
 });
